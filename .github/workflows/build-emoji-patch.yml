@@ -1,0 +1,40 @@
+name: Build Emoji Patch
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "src/**"
+      - ".github/workflows/build-noto-emoji-patch.yml"
+
+jobs:
+  setup-fonttools:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+    
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+        cache: "pip"
+
+    - name: Create FontTools environment
+      run: |
+        python -m pip install --upgrade pip
+        pip install fonttools brotli
+
+  build-noto-emoji-patch:
+    needs: setup-fonttools
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Build patch
+      run: |
+        python src/build.py
